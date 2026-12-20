@@ -1,0 +1,10 @@
+entries:
+  - name: modelcontextprotocol/server-filesystem
+    kind: mcp
+    agents: [claude-code, codex, cursor, gemini-cli]
+  - name: modelcontextprotocol/server-github
+    kind: mcp
+    agents: [claude-code, codex, cursor]
+  - name: modelcontextprotocol/server-fetch
+    kind: mcp
+    agents: [claude-code, cursor, gemini-cli]
