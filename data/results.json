@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T19:00:00Z",
+  "updated_at": "2026-12-20T18:02:39Z",
   "entries": [
     {
       "name": "modelcontextprotocol/server-filesystem",
@@ -8,7 +8,8 @@
         "claude-code": "pending-live-run",
         "codex": "pending-live-run",
         "cursor": "pending-live-run",
-        "gemini-cli": "pending-live-run"
+        "gemini-cli": "pending-live-run",
+        "ollama": "pending-live-run"
       }
     },
     {
@@ -17,7 +18,8 @@
       "agents": {
         "claude-code": "pending-live-run",
         "codex": "pending-live-run",
-        "cursor": "pending-live-run"
+        "cursor": "pending-live-run",
+        "ollama": "pending-live-run"
       }
     },
     {
@@ -26,7 +28,8 @@
       "agents": {
         "claude-code": "pending-live-run",
         "cursor": "pending-live-run",
-        "gemini-cli": "pending-live-run"
+        "gemini-cli": "pending-live-run",
+        "ollama": "pending-live-run"
       }
     }
   ]

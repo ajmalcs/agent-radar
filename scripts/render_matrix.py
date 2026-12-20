@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "data" / "results.json"
 MATRIX = ROOT / "MATRIX.md"
 
-AGENTS = ["claude-code", "codex", "cursor", "gemini-cli"]
+AGENTS = ["claude-code", "codex", "cursor", "gemini-cli", "ollama"]
 
 
 def main() -> int:

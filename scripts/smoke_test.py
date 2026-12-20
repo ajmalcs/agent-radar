@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run lightweight registry validation and emit data/results.json."""
+"""Validate registry/entries.yaml and emit data/results.json only when entries change."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "registry" / "entries.yaml"
 OUT = ROOT / "data" / "results.json"
+VALID_AGENTS = {"claude-code", "codex", "cursor", "gemini-cli", "ollama"}
 
 
 def parse_entries(text: str) -> list[dict]:
@@ -31,20 +32,48 @@ def parse_entries(text: str) -> list[dict]:
     return entries
 
 
+def validate_entries(entries: list[dict]) -> None:
+    if not entries:
+        raise ValueError("Registry contains no entries.")
+    seen: set[str] = set()
+    for entry in entries:
+        name = entry["name"]
+        if not name or name in seen:
+            raise ValueError(f"Duplicate or empty entry name: {name!r}")
+        seen.add(name)
+        if not entry["agents"]:
+            raise ValueError(f"Entry {name!r} has no target agents.")
+        unknown = [a for a in entry["agents"] if a not in VALID_AGENTS]
+        if unknown:
+            raise ValueError(f"Entry {name!r} references unsupported agents: {unknown}")
+
+
 def main() -> int:
     entries = parse_entries(REGISTRY.read_text(encoding="utf-8"))
-    results = []
-    for entry in entries:
-        results.append({
+    validate_entries(entries)
+
+    results = [
+        {
             "name": entry["name"],
             "kind": entry["kind"],
             "agents": {agent: "pending-live-run" for agent in entry["agents"]},
-        })
+        }
+        for entry in entries
+    ]
+
+    existing_updated_at = None
+    if OUT.exists():
+        previous = json.loads(OUT.read_text(encoding="utf-8"))
+        if previous.get("entries") == results:
+            existing_updated_at = previous.get("updated_at")
+            print(f"No entry changes detected ({len(results)} entries); keeping {OUT} unchanged.")
+            return 0
+
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(
         json.dumps(
             {
-                "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "updated_at": existing_updated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "entries": results,
             },
             indent=2,
@@ -52,7 +81,7 @@ def main() -> int:
         + "\n",
         encoding="utf-8",
     )
-    print(f"Wrote {len(results)} entries to {OUT}")
+    print(f"Wrote {len(results)} validated entries to {OUT}")
     return 0
 
 
